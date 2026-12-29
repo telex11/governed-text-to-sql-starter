@@ -2,7 +2,7 @@
 
 A lightweight, production-minded reference implementation showing how to build **trustworthy conversational analytics** using a **YAML semantic layer**, **read-only SQL guardrails**, **DuckDB**, **Streamlit**, and the **Gemini API**.
 
-> 📺 **Watch the Walkthrough:** [YouTube Video](https://youtube.com/@your-channel) (coming soon)
+<!-- > 📺 **Watch the Walkthrough:** [YouTube Video](https://youtube.com/@your-channel) (coming soon) -->
 > 📝 **Read the Business & Architecture Deep-Dive:** [Portal Article](https://telex.here/articles/governed-text-to-sql-starter-guide)
 
 ---
