@@ -1,0 +1,59 @@
+version: 1
+domain: B2B SaaS & Subscriptions
+
+tables:
+  customers:
+    description: Master customer account records.
+    columns:
+      customer_id: INTEGER (Primary Key)
+      company_name: VARCHAR
+      region: VARCHAR (North America, EMEA, APAC)
+      industry: VARCHAR (FinTech, Healthcare, Retail, SaaS)
+      created_at: DATE
+
+  subscriptions:
+    description: Active and historical SaaS subscription plans per customer.
+    columns:
+      subscription_id: INTEGER (Primary Key)
+      customer_id: INTEGER (Foreign Key -> customers.customer_id)
+      plan_tier: VARCHAR (Starter, Pro, Enterprise)
+      mrr_usd: DOUBLE (Monthly Recurring Revenue in USD)
+      status: VARCHAR (active, churned, paused)
+      started_at: DATE
+      ended_at: DATE (NULL if active)
+
+  orders:
+    description: One-time add-on purchases, onboarding packages, and invoices.
+    columns:
+      order_id: INTEGER (Primary Key)
+      customer_id: INTEGER (Foreign Key -> customers.customer_id)
+      order_date: DATE
+      amount_usd: DOUBLE
+      status: VARCHAR (completed, refunded, cancelled)
+
+metrics:
+  net_order_revenue:
+    description: Total revenue from completed orders only.
+    sql_expression: SUM(CASE WHEN orders.status = 'completed' THEN orders.amount_usd ELSE 0 END)
+    governance_rule: Always exclude 'cancelled' and 'refunded' orders.
+
+  active_mrr:
+    description: Total Monthly Recurring Revenue from currently active subscriptions.
+    sql_expression: SUM(CASE WHEN subscriptions.status = 'active' THEN subscriptions.mrr_usd ELSE 0 END)
+    governance_rule: Only include subscriptions where status = 'active'.
+
+  churn_rate_pct:
+    description: Percentage of total subscriptions that have churned.
+    sql_expression: ROUND(100.0 * SUM(CASE WHEN subscriptions.status = 'churned' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2)
+    governance_rule: Guard against division by zero with NULLIF.
+
+  average_order_value:
+    description: Average USD value of completed orders.
+    sql_expression: ROUND(AVG(CASE WHEN orders.status = 'completed' THEN orders.amount_usd END), 2)
+    governance_rule: Exclude cancelled and refunded orders from both numerator and denominator.
+
+global_rules:
+  - Always generate valid DuckDB SQL.
+  - Only generate read-only SELECT or WITH (CTE) queries.
+  - Prefer explicit JOINs using documented foreign keys.
+  - Alias all aggregated columns clearly for executive readability.
